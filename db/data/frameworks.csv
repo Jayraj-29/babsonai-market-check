@@ -1,0 +1,15 @@
+repo,name,category,stars,open_issues,language,pushed_at,url
+langchain-ai/langchain,langchain,LLM app,150435,809,Python,2026-12-05,https://github.com/langchain-ai/langchain
+run-llama/llama_index,llama_index,LLM app,53153,1695,Python,2026-12-04,https://github.com/run-llama/llama_index
+ollama/ollama,ollama,LLM app,189265,4977,Go,2026-12-05,https://github.com/ollama/ollama
+openai/openai-python,openai-python,LLM app,32315,49,Python,2026-12-05,https://github.com/openai/openai-python
+huggingface/transformers,transformers,LLM app,169662,1274,Python,2026-12-05,https://github.com/huggingface/transformers
+apache/airflow,airflow,data pipeline,47847,2054,Python,2026-12-06,https://github.com/apache/airflow
+dbt-labs/dbt-core,dbt,data pipeline,14254,2039,Rust,2026-12-05,https://github.com/dbt-labs/dbt
+PrefectHQ/prefect,prefect,data pipeline,24289,834,Python,2026-12-05,https://github.com/PrefectHQ/prefect
+great-expectations/great_expectations,great_expectations,data pipeline,11971,65,Python,2026-12-05,https://github.com/fivetran/great_expectations
+duckdb/duckdb,duckdb,data pipeline,43772,1347,C++,2026-12-05,https://github.com/duckdb/duckdb
+streamlit/streamlit,streamlit,internal tool,46647,1222,Python,2026-12-05,https://github.com/streamlit/streamlit
+gradio-app/gradio,gradio,internal tool,44251,118,Python,2026-12-03,https://github.com/gradio-app/gradio
+marimo-team/marimo,marimo,internal tool,23926,599,Python,2026-12-05,https://github.com/marimo-team/marimo
+pallets/flask,flask,internal tool,74737,4,Python,2026-10-30,https://github.com/pallets/flask
