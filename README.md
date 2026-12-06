@@ -14,6 +14,38 @@
 
 ## How to use it
 
+**Product link:** not deployed yet — Render deploys are set up in the 12/9 class session. Until then, run it locally:
+
 1. Open this folder in a terminal.
 2. `uv sync`
-3. `uv run marimo run <your-notebook>.py`, with the path to your notebook in place of `<your-notebook>.py`, angle brackets included.
+3. Make `.env` in this folder with the line `OPENROUTER_API_KEY=...` (ask the course for the class key). `.gitignore` already keeps it out of commits.
+4. `uv run python db/build.py`, which builds `db/database.duckdb`.
+5. `uv run marimo run notebooks/market-check.py`, and open the link it prints.
+
+**Walkthrough video:** not recorded yet.
+
+**Who it's for:** a BabsonAI Labs project lead who just heard a new client's idea and wants to know, in one minute, whether BabsonAI has done something like it before, what it cost, and which real tools fit it.
+
+## The person who tried it
+
+*To fill in once someone outside this course has tried it: who they are, what sentence they typed, and what they asked.*
+
+## How I know these numbers are right
+
+The notebook's "Verification: average budget, checked two ways" section asks the database for the average budget of the AI step's category with SQL, then computes the same average in plain Python with a `for` loop over the same rows (no SQL `AVG`), and compares the two. It runs every time the notebook runs, in [`notebooks/market-check.py`](notebooks/market-check.py:271).
+
+The first version of this check used Python's plain `float` for the loop and disagreed with SQL by $0.01, because turning a `DECIMAL` budget into a `float` loses a sliver of precision that adds up over several rows. Switching the loop to `decimal.Decimal`, the exact type SQL itself uses, made the two agree to the cent. See [the verification question](#the-verification-question) below.
+
+## Your SQL join and your AI step
+
+**The join**, in [`notebooks/market-check.py`](notebooks/market-check.py:179): `projects`, `assignments` and `people` join on `assignments.project_id = projects.project_id` and `assignments.person_id = people.person_id`, filtered to the category the AI step picked. It lists every past BabsonAI project of that category with who worked on it, their role, and their hours per week, so a project lead can see how a similar project was staffed and what it cost. The cell counts the matching projects before the join and the distinct projects still present after it, so an empty join (a category with no staffed projects) is visible rather than silently hidden.
+
+**The AI step**, in [`notebooks/market-check.py`](notebooks/market-check.py:117): `projects.category` only allows three fixed values, but a project lead's sentence is free text. `classify_idea` sends the sentence to DeepSeek through OpenRouter with a system instruction to reply with exactly one of the three labels and nothing else, then checks the reply against the same fixed list before using it. Only a label on that list becomes the query's `?` parameter; anything else returns `None`, and the product says the sentence didn't match a category instead of guessing one.
+
+## The verification question
+
+I tried `classify_idea` (in [`notebooks/market-check.py`](notebooks/market-check.py:124)) on sentences whose category I already knew, including the three category names themselves typed in different ways. For the sentence `"LLM APP"`, the model replied with `"LLM APP"` — the same words back, but in all capitals, not the exact casing `"LLM app"` that `projects.category` uses. I did not accept that as a match: `classify_idea`'s check (`label if label in CATEGORIES else None`) is case-sensitive on purpose, so it correctly returned `None` instead of guessing, and the product told me the sentence didn't match a category rather than silently picking one. I knew this was right because I had already read `db/build.py`'s `CHECK (category IN (...))` and knew the exact three strings the database accepts; the model doesn't see that constraint, only the list of words in the system prompt, so its casing can drift.
+
+## Going further
+
+I added a second view, past the one the main product needs: a finance lead's view of the same category, reusing `project_spend_vs_budget`, the view `db/build.py` already builds by joining `projects` to `expenses`. It shows how much of each similar past project's budget is already spent, so a finance lead can judge whether a new bid of this size tends to run over. See the last section of [`notebooks/market-check.py`](notebooks/market-check.py:303).
