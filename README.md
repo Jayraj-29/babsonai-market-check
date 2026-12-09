@@ -14,7 +14,9 @@
 
 ## How to use it
 
-**Product link:** not deployed yet — Render deploys are set up in the 12/9 class session. Until then, run it locally:
+**Product link:** https://babsonai-market-check.onrender.com (free Render instance; the first open after a quiet period can take up to a minute to wake up)
+
+You can also run it locally:
 
 1. Open this folder in a terminal.
 2. `uv sync`
