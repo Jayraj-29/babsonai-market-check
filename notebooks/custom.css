@@ -1,0 +1,74 @@
+/* Visual theme for BabsonAI Market Check.
+   Colors: Babson green (primary) and gold (accent). */
+
+:root {
+  --babson-green: #00573f;
+  --babson-green-dark: #003d2c;
+  --babson-gold: #c9a24a;
+  --page-bg: #f6f7f5;
+}
+
+body {
+  background-color: var(--page-bg);
+  font-family: "Inter", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #1f2a24;
+}
+
+/* The hero banner at the top of the page. */
+.hero {
+  background: linear-gradient(135deg, var(--babson-green) 0%, var(--babson-green-dark) 100%);
+  color: #ffffff;
+  padding: 2rem 2.25rem;
+  border-radius: 14px;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 6px 20px rgba(0, 61, 44, 0.25);
+}
+
+.hero h1 {
+  margin: 0 0 0.5rem 0;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.hero p {
+  margin: 0;
+  color: #e4efe9;
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+/* Section headings get a gold accent bar on the left. */
+h2 {
+  border-left: 5px solid var(--babson-gold);
+  padding-left: 0.6rem;
+  margin-top: 2rem;
+  color: var(--babson-green-dark);
+}
+
+h3 {
+  color: var(--babson-green-dark);
+}
+
+a {
+  color: var(--babson-green);
+  font-weight: 600;
+}
+
+code {
+  background-color: #eef1ee;
+  border-radius: 4px;
+  color: var(--babson-green-dark);
+}
+
+/* Text input box: rounded corners and a visible focus ring. */
+input[type="text"] {
+  border-radius: 8px !important;
+  border: 1px solid #c7d0c9 !important;
+}
+
+input[type="text"]:focus {
+  outline: none !important;
+  border-color: var(--babson-gold) !important;
+  box-shadow: 0 0 0 3px rgba(201, 162, 74, 0.25) !important;
+}

@@ -20,7 +20,13 @@ tools for it.
 import marimo
 
 __generated_with = "0.24.2"
-app = marimo.App(width="medium", sql_output="polars")
+app = marimo.App(
+    width="medium",
+    sql_output="polars",
+    app_title="BabsonAI Market Check",
+    css_file="custom.css",  # notebooks/custom.css: colors, fonts and the banner's look
+    html_head_file="head.html",  # notebooks/head.html: loads the Inter font from Google Fonts
+)
 
 
 @app.cell(hide_code=True)
@@ -43,10 +49,14 @@ def _():
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(r"""
-    # BabsonAI Market Check
-
-    **Who this is for:** a BabsonAI Labs project lead deciding whether to take on a new client idea, and how to staff it. Type one sentence describing the idea below.
+    # mo.Html renders raw HTML, so the <div> below can use the ".hero" style
+    # defined in notebooks/custom.css (the gradient banner look).
+    mo.Html("""
+    <div class="hero">
+      <h1>🚀 BabsonAI Market Check</h1>
+      <p><strong>Who this is for:</strong> a BabsonAI Labs project lead deciding whether to
+      take on a new client idea, and how to staff it. Type one sentence describing the idea below.</p>
+    </div>
     """)
     return
 
@@ -54,7 +64,7 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## Set up the database and the AI client
+    ## ⚙️ Set up the database and the AI client
 
     `ask` opens `db/database.duckdb` read-only, runs one query, and closes it again, the same pattern `db/build.py` uses. The next cell reads `.env` and makes the client that sends requests to OpenRouter.
     """)
@@ -109,7 +119,7 @@ def _(mo, os):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## The AI step: choosing a category
+    ## 🤖 The AI step: choosing a category
 
     `projects.category` only allows three values: `LLM app`, `data pipeline` and `internal tool`. A project lead's sentence is free text, so the model's only job is to read it and reply with exactly one of those three labels. The code never lets the model's own words reach a query: the label is checked against `CATEGORIES` first, and only a label on that list becomes the `?` parameter below. If the reply matches nothing, `classify_idea` returns `None` and the product says so instead of guessing.
     """)
@@ -144,7 +154,7 @@ def _(MODEL, client):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## Type a project idea
+    ## 💡 Type a project idea
     """)
     return
 
@@ -162,17 +172,24 @@ def _(mo):
 
 @app.cell
 def _(classify_idea, idea_box, mo):
-    mo.stop(not idea_box.value, mo.md("*Type a sentence above to see a category.*"))
+    # mo.callout boxes just add a colored, titled card around the text.
+    mo.stop(not idea_box.value, mo.callout(mo.md("Type a sentence above to see a category."), kind="neutral"))
     category = classify_idea(idea_box.value)
-    mo.stop(category is None, mo.md(f"The model's reply did not match a known category: `{idea_box.value}`. Try rephrasing."))
-    mo.md(f"**AI step's category:** `{category}`")
+    mo.stop(
+        category is None,
+        mo.callout(
+            mo.md(f"The model's reply did not match a known category: `{idea_box.value}`. Try rephrasing."),
+            kind="warn",
+        ),
+    )
+    mo.callout(mo.md(f"**AI step's category:** `{category}`"), kind="success", title="Category chosen")
     return (category,)
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## The join: past BabsonAI projects of this category
+    ## 🔗 The join: past BabsonAI projects of this category
 
     `projects`, `assignments` and `people` join on `assignments.project_id = projects.project_id` and `assignments.person_id = people.person_id`, filtered by the category the AI step picked. One row here is one person on one project of that category, with their role and hours per week, so the project lead sees who it would take to staff a similar project and what it tended to cost.
     """)
@@ -202,10 +219,13 @@ def _(ask, category, mo):
         [category],
     )
     _after = similar_projects["project_id"].n_unique()
-    mo.md(
-        f"{_before} projects of category `{category}` before the join, "
-        f"{_after} of them still appear after joining to `assignments` and `people` "
-        f"(a project with nobody assigned yet would disappear)."
+    mo.callout(
+        mo.md(
+            f"{_before} projects of category `{category}` before the join, "
+            f"{_after} of them still appear after joining to `assignments` and `people` "
+            f"(a project with nobody assigned yet would disappear)."
+        ),
+        kind="info",
     )
     return (similar_projects,)
 
@@ -219,7 +239,7 @@ def _(similar_projects):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## Real tools for this category
+    ## 🛠️ Real tools for this category
 
     `frameworks` holds real GitHub data `db/fetch_frameworks.py` downloaded (see `README.md` for the date). Filtering it by the same category shows today's most-starred open-source tools a team could build on.
     """)
@@ -251,18 +271,21 @@ def _(alt, frameworks_for_category, mo):
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(r"""
-    ## What this means for the business
+    mo.callout(
+        mo.md(r"""
+        ## 📈 What this means for the business
 
-    The project lead can compare the typical budget and team of BabsonAI's past projects in this category with what it staffed last time, and see which real tools other teams already trust for this kind of work, before committing to a bid or a staffing plan.
-    """)
+        The project lead can compare the typical budget and team of BabsonAI's past projects in this category with what it staffed last time, and see which real tools other teams already trust for this kind of work, before committing to a bid or a staffing plan.
+        """),
+        kind="success",
+    )
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## Verification: average budget, checked two ways
+    ## ✅ Verification: average budget, checked two ways
 
     The SQL query below asks the database for the average budget of projects in the AI step's category. The cell after it computes the same number in plain Python, with a loop over the rows `ask` already returned (no SQL `AVG`), and compares the two.
 
@@ -296,9 +319,12 @@ def _(ask, category, mo, sql_average_budget):
         _count = _count + 1
     python_average_budget = (_total / _count).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP) if _count else None
     _agree = _count and python_average_budget == Decimal(str(sql_average_budget))
-    mo.md(
-        f"SQL says `{sql_average_budget}`, a plain Python loop over the same {_count} rows says "
-        f"`{python_average_budget}`. {'They agree.' if _agree else 'They DISAGREE — check the query.'}"
+    mo.callout(
+        mo.md(
+            f"SQL says `{sql_average_budget}`, a plain Python loop over the same {_count} rows says "
+            f"`{python_average_budget}`. {'They agree.' if _agree else 'They DISAGREE — check the query.'}"
+        ),
+        kind="success" if _agree else "danger",
     )
     return
 
@@ -306,7 +332,7 @@ def _(ask, category, mo, sql_average_budget):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## Going further: a view for a finance lead
+    ## 📊 Going further: a view for a finance lead
 
     A project lead is not the only person who cares about this category. A finance lead wants to know how much of the budget BabsonAI's similar past projects have already spent, to judge whether a new bid of this size tends to run over. This reuses `project_spend_vs_budget`, the view `db/build.py` already creates by joining `projects` to `expenses`, filtered by the same category the AI step picked.
     """)
