@@ -30,7 +30,9 @@ You can also run it locally:
 
 ## The person who tried it
 
-*To fill in once someone outside this course has tried it: who they are, what sentence they typed, and what they asked.*
+My friend Kevin Shah, who is not in this course, tried it. He typed: *"I want to build something related to tech and education."* The AI step classified it as **LLM app**, and the product showed 6 past BabsonAI projects in that category, with 25 staffed rows (people, their role, and hours per week), and budgets ranging from about $93,000 to $458,000.
+
+His feedback: everything else was clear, but he felt there weren't many projects to look through. That's expected for now, since BabsonAI's project history is small (14 projects total); as the firm takes on more real projects, this list grows and the product's answers get richer without any change to how it works.
 
 ## How I know these numbers are right
 
