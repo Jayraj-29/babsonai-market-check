@@ -56,6 +56,8 @@ def _(mo):
       <h1>🚀 BabsonAI Market Check</h1>
       <p><strong>Who this is for:</strong> a BabsonAI Labs project lead deciding whether to
       take on a new client idea, and how to staff it. Type one sentence describing the idea below.</p>
+      <p class="hero-note">⏳ First visit in a while? This free server naps when nobody's using it
+      and can take up to a minute to wake up. Please wait rather than reloading.</p>
     </div>
     """)
     return
@@ -166,7 +168,9 @@ def _(mo):
         label="Describe the new project idea:",
         full_width=True,
     )
-    idea_box
+    # The grey text above is only a placeholder hint, not a real value, so
+    # this line makes sure a first-time tester knows to type over it.
+    mo.vstack([idea_box, mo.md("*Replace the example with your own sentence, then click outside the box or press Tab.*")])
     return (idea_box,)
 
 
@@ -174,7 +178,10 @@ def _(mo):
 def _(classify_idea, idea_box, mo):
     # mo.callout boxes just add a colored, titled card around the text.
     mo.stop(not idea_box.value, mo.callout(mo.md("Type a sentence above to see a category."), kind="neutral"))
-    category = classify_idea(idea_box.value)
+    # mo.status.spinner shows a spinner in the output while the indented
+    # block runs, so the page doesn't look frozen during the AI call.
+    with mo.status.spinner(title="Reading your idea and choosing a category..."):
+        category = classify_idea(idea_box.value)
     mo.stop(
         category is None,
         mo.callout(

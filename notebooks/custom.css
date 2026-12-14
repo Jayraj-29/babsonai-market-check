@@ -38,6 +38,13 @@ body {
   line-height: 1.5;
 }
 
+/* Small reminder under the hero's main text, e.g. about cold starts. */
+.hero-note {
+  margin-top: 0.75rem !important;
+  font-size: 0.9rem !important;
+  color: var(--babson-gold) !important;
+}
+
 /* Section headings get a gold accent bar on the left. */
 h2 {
   border-left: 5px solid var(--babson-gold);
