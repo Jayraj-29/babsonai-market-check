@@ -1,3 +1,25 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<script>
+  // marimo picks dark mode automatically for visitors whose system/browser
+  // prefers it. This app's colors are only designed for light mode, so this
+  // keeps it light no matter what the visitor's settings are.
+  (function forceLightTheme() {
+    function apply() {
+      var body = document.body;
+      if (!body) {
+        requestAnimationFrame(apply);
+        return;
+      }
+      document.documentElement.classList.remove("dark");
+      body.classList.remove("dark", "dark-theme");
+      body.classList.add("light", "light-theme");
+      if (!body.dataset.lightObserverAttached) {
+        new MutationObserver(apply).observe(body, { attributes: true, attributeFilter: ["class"] });
+        body.dataset.lightObserverAttached = "true";
+      }
+    }
+    apply();
+  })();
+</script>

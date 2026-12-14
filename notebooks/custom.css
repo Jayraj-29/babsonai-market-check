@@ -6,12 +6,18 @@
   --babson-green-dark: #003d2c;
   --babson-gold: #c9a24a;
   --page-bg: #f6f7f5;
+  color-scheme: light; /* tells the browser itself not to darken form controls, scrollbars, etc. */
 }
 
-body {
-  background-color: var(--page-bg);
+/* This app's colors are only designed for light mode. The ", body" repeats
+   the same rule for marimo's "dark"/"dark-theme" body classes, so the page
+   stays light even for a split second before head.html's script runs. */
+body,
+body.dark,
+body.dark-theme {
+  background-color: var(--page-bg) !important;
   font-family: "Inter", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  color: #1f2a24;
+  color: #1f2a24 !important;
 }
 
 /* The hero banner at the top of the page. */
