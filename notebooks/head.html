@@ -12,9 +12,19 @@
         requestAnimationFrame(apply);
         return;
       }
-      document.documentElement.classList.remove("dark");
-      body.classList.remove("dark", "dark-theme");
-      body.classList.add("light", "light-theme");
+      // Only edit the class list when something is actually in dark mode.
+      // Without this check, removing/adding classes below counts as a change
+      // to body's class attribute, which the MutationObserver below is
+      // watching, so it would call apply() again forever (an infinite loop
+      // that pins the tab's CPU and makes the page look frozen/buffering).
+      var isDark = document.documentElement.classList.contains("dark")
+        || body.classList.contains("dark")
+        || body.classList.contains("dark-theme");
+      if (isDark) {
+        document.documentElement.classList.remove("dark");
+        body.classList.remove("dark", "dark-theme");
+        body.classList.add("light", "light-theme");
+      }
       if (!body.dataset.lightObserverAttached) {
         new MutationObserver(apply).observe(body, { attributes: true, attributeFilter: ["class"] });
         body.dataset.lightObserverAttached = "true";
